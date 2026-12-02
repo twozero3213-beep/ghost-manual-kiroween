@@ -1,62 +1,68 @@
 1
-00:00:00,100 --> 00:00:03,605
-Which of these two Python workshop cards would
-you correct?
+00:00:00,350 --> 00:00:02,960
+I’m teaching this Python workshop again tomorrow.
 
 2
-00:00:03,967 --> 00:00:05,564
-Replay the first card.
+00:00:03,240 --> 00:00:06,470
+Two cards on my desk. Which one should I pull?
 
 3
-00:00:06,476 --> 00:00:12,852
-In Python 3.11, the guide listed setuptools alongside
-pip as a core dependency.
+00:00:07,500 --> 00:00:09,280
+Here’s why I wrote the first card.
 
 4
-00:00:13,200 --> 00:00:16,657
-In 3.12, two words matter: no longer.
+00:00:09,560 --> 00:00:13,470
+The Python 3.11 manual listed pip
+and setuptools together.
 
 5
-00:00:17,583 --> 00:00:21,135
-The instructor holds this card before teaching it again.
+00:00:13,730 --> 00:00:16,660
+I can open the original passage right from the card.
 
 6
-00:00:21,500 --> 00:00:25,170
-The second card shows how to create a virtual
-environment.
+00:00:17,750 --> 00:00:21,960
+In 3.12, the guide says setuptools
+is no longer a core dependency.
 
 7
-00:00:26,082 --> 00:00:30,920
-The command still matches both editions, so the
-instructor confirms it.
+00:00:22,240 --> 00:00:24,000
+That's enough to flag the card.
 
 8
-00:00:31,267 --> 00:00:33,033
-Now change the audience.
+00:00:24,280 --> 00:00:26,220
+I’m the one who puts it on hold.
 
 9
-00:00:33,959 --> 00:00:37,882
-The command hasn't changed, but watch the
-approval disappear.
+00:00:27,850 --> 00:00:31,490
+My second card tells students how to create
+a virtual environment.
 
 10
-00:00:38,785 --> 00:00:42,662
-This card stays on hold until someone checks the new
-scope.
+00:00:31,740 --> 00:00:34,280
+That command is the same in both editions.
 
 11
-00:00:43,033 --> 00:00:45,681
-Ghost Manual checks linked passages.
+00:00:34,510 --> 00:00:36,330
+I’ll confirm it for this class.
 
 12
-00:00:46,608 --> 00:00:49,548
-It can miss an exception elsewhere in the manual.
+00:00:37,500 --> 00:00:39,020
+Now I change the audience.
 
 13
-00:00:49,900 --> 00:00:51,124
-Try it yourself.
+00:00:39,270 --> 00:00:41,800
+Same command. Different class.
 
 14
-00:00:52,035 --> 00:00:56,165
-Keep the command, change the audience, and see
-what happens.
+00:00:42,050 --> 00:00:45,560
+My old approval disappears,
+and the card waits for a fresh check.
+
+15
+00:00:47,050 --> 00:00:49,810
+Ghost Manual only checks the passages I’ve linked.
+
+16
+00:00:50,120 --> 00:00:53,880
+Try the audience change yourself,
+and watch what happens to my sign-off.

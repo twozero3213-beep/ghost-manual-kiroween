@@ -121,7 +121,13 @@
           <option value="yes">Applies to this card</option>
           <option value="no">Excluded or not yet verified</option>
         </select>
-        <label for="reference">Exception reference</label>
+        <label for="sourceRole">Revised evidence role</label>
+        <select id="sourceRole">
+          <option value="primary">Primary</option>
+          <option value="exception">Exception</option>
+          <option value="">Unmarked</option>
+        </select>
+        <label for="reference">Evidence reference</label>
         <input id="reference" type="text">
         <div id="result" class="result" role="status" aria-live="polite" aria-atomic="true">
           <strong id="status"></strong>
@@ -132,17 +138,19 @@
           <button type="button" id="confirm" disabled>Confirm current evidence</button>
           <button type="button" id="defer" hidden>Hold guidance card</button>
           <button type="button" id="reset">Reset this card</button>
+          <button type="button" id="saveReceipt">Save review receipt</button>
         </div>
       </fieldset>
     </section>
   </main>
-  <footer>Originally prototyped with Codex. Kiro has not been used for this build.</footer>
+  <footer>Prototyped with Codex. Kiro proposed and critiqued the evidence-role rules and tests. Codex implemented them in the review desk.</footer>
   <script src="vendor/jsdiff/diff.min.js"></script>
   <script src="compare.js"></script>
   <script>
     'use strict';
     const cards = {
       packages: {
+        sourceRole: 'primary',
         section: 'setuptools dependencies', scope: 'Core venv dependencies',
         oldText: 'venv lists both pip and setuptools as core dependencies.',
         oldReason: 'The 3.11 entry for upgrading dependencies names both packages. That list supports including setuptools on a card about core packages.',
@@ -151,6 +159,7 @@
         anchor: 'venv.EnvBuilder.upgrade_dependencies'
       },
       command: {
+        sourceRole: 'primary',
         section: 'Environment creation', scope: 'Create a .venv directory with the selected Python interpreter',
         oldText: 'python -m venv .venv',
         oldReason: 'The 3.11 instructions pass a destination directory to the venv module. This card uses .venv as that destination.',
@@ -169,10 +178,10 @@
 
     function compareCard(card, draft) {
       const oldRow = { product: 'Python venv', section: card.section, text: card.oldText,
-                       scope: card.scope, reference: card.reference };
+                       scope: card.scope, reference: card.reference, sourceRole: card.sourceRole };
       if (card.format) oldRow.format = card.format;
       const nextRow = { ...oldRow, text: draft.text, scope: draft.scope, reference: draft.reference,
-                        applicable: draft.applicable };
+                        applicable: draft.applicable, sourceRole: draft.sourceRole };
       if (typeof window.GhostManual?.compare !== 'function') {
         return { status: 'hold', reason: 'Comparison unavailable. Keep compare.js beside this page.' };
       }
@@ -235,7 +244,7 @@
       document.body.classList.toggle('code', card.format === 'code');
       if (!drafts.has(key)) {
         drafts.set(key, { text: card.newText, scope: card.scope, reference: card.reference,
-                          applicable: true, decision: 'pending' });
+                          sourceRole: card.sourceRole, applicable: true, decision: 'pending' });
       }
       for (const button of document.querySelectorAll('[data-card]')) {
         button.setAttribute('aria-pressed', String(button.dataset.card === key));
@@ -246,10 +255,11 @@
       byId('oldLink').href = 'https://docs.python.org/3.11/library/venv.html#' + card.anchor;
       byId('newLink').href = 'https://docs.python.org/3.12/library/venv.html#' + card.anchor;
       const draft = drafts.get(key);
-      byId('originalScope').textContent = 'Archived scope: ' + card.scope;
+      byId('originalScope').textContent = 'Archived scope: ' + card.scope + ' · Evidence role: ' + card.sourceRole;
       byId('wording').value = draft.text;
       byId('scope').value = draft.scope;
       byId('reference').value = draft.reference;
+      byId('sourceRole').value = draft.sourceRole;
       byId('applicability').value = draft.applicable ? 'yes' : 'no';
       showWording();
       if (!past) updateResult();
@@ -275,11 +285,17 @@
     for (const button of document.querySelectorAll('[data-card]')) {
       button.addEventListener('click', () => selectCard(button.dataset.card));
     }
-    for (const id of ['wording', 'scope', 'reference', 'applicability']) {
+    for (const id of ['wording', 'scope', 'reference', 'applicability', 'sourceRole']) {
       byId(id).addEventListener('input', () => {
+        const previous = drafts.get(active);
+        if (id === 'scope' && window.GhostManual?.sameScope(previous.scope, byId(id).value)) {
+          previous.scope = byId(id).value;
+          return;
+        }
         if (id === 'scope' || id === 'reference') byId('applicability').value = 'no';
         drafts.set(active, {
           text: byId('wording').value, scope: byId('scope').value, reference: byId('reference').value,
+          sourceRole: byId('sourceRole').value,
           applicable: byId('applicability').value === 'yes', decision: 'pending'
         });
         if (id === 'wording') showWording();
@@ -297,6 +313,34 @@
     byId('reset').addEventListener('click', () => {
       drafts.delete(active);
       selectCard(active);
+    });
+    byId('saveReceipt').addEventListener('click', () => {
+      const card = cards[active];
+      const draft = drafts.get(active);
+      const lines = [
+        'Ghost Manual review receipt', 'Snapshot only, recheck if evidence changes.',
+        'Card: ' + card.section, '',
+        'Archive — ' + byId('oldCard').querySelector('.en').textContent,
+        'Source: ' + byId('oldLink').href, 'Archived wording:', card.oldText,
+        'Archived scope: ' + card.scope, 'Archived reference: ' + card.reference,
+        'Archived evidence role: ' + card.sourceRole, '',
+        'Revision — ' + byId('newCard').querySelector('.en').textContent,
+        'Source: ' + byId('newLink').href, 'Original revised wording:', card.newText,
+        'Original revised scope: ' + card.scope, 'Original revised reference: ' + card.reference,
+        'Original revised evidence role: ' + card.sourceRole, '',
+        'Reviewed wording:', draft.text, 'Reviewed scope: ' + draft.scope,
+        'Reviewed reference: ' + draft.reference,
+        'Reviewed evidence role: ' + (draft.sourceRole || 'unmarked'),
+        'Applicability: ' + byId('applicability').selectedOptions[0].textContent,
+        'Automatic status: ' + byId('result').dataset.state + ' — ' + byId('status').textContent,
+        'Reason: ' + byId('reason').textContent, 'Human decision: ' + decisions[draft.decision], ''
+      ];
+      const url = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'ghost-manual-review.txt';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
     selectCard('packages');
   </script>

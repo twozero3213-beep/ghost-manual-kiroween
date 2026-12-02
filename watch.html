@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Watch the workshop review · Ghost Manual</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0 auto; padding: clamp(16px, 4vw, 54px); max-width: 1200px; background: #132b25; color: #f8f5e9; font: 1.05rem/1.55 system-ui, sans-serif; }
+  header { border-bottom: 1px solid #698577; padding: 0 0 .8rem; }
+  header a { color: #dcedb4; text-decoration: none; font-weight: 700; }
+  h1 { font: 500 clamp(2rem, 5vw, 4.2rem)/1.08 Georgia, serif; margin: 1.2rem 0; }
+  video { display: block; width: 100%; aspect-ratio: 16/9; background: #081610; }
+  nav { display: flex; gap: 1.4rem; flex-wrap: wrap; align-items: baseline; margin: 1.2rem 0; }
+  a { color: #deefb7; text-underline-offset: .22em; }
+  a:focus-visible, summary:focus-visible, video:focus-visible { outline: 3px solid #ffcd78; outline-offset: 4px; }
+  summary { cursor: pointer; }
+  details { border-top: 1px solid #698577; padding-top: .9rem; }
+  details p { max-width: 67ch; }
+</style>
+<header><a href="./index.html">Ghost Manual</a></header>
+<main>
+  <h1>Which card would you pull?</h1>
+  <video controls playsinline preload="metadata" poster="media/workshop-poster.jpg" aria-label="Ghost Manual workshop walkthrough with English narration and open captions">
+    <source src="media/ghost-manual.mp4" type="video/mp4">
+    <a href="media/ghost-manual.mp4">Open the MP4 walkthrough</a>
+  </video>
+  <nav aria-label="Walkthrough links">
+    <a href="./index.html">Try the review desk</a>
+    <a href="media/ghost-manual.mp4" download>Download video</a>
+    <a href="media/english.srt" download>Download English subtitles</a>
+  </nav>
+  <details>
+    <summary>Read the workshop overview</summary>
+    <p>I’m teaching this Python workshop again tomorrow. Two cards on my desk. Which one should I pull?</p>
+    <p>Here’s why I wrote the first card. The Python 3.11 manual listed pip and setuptools together. I can open the original passage right from the card.</p>
+    <p>In 3.12, the guide says setuptools is no longer a core dependency. That’s enough to flag the card. I’m the one who puts it on hold.</p>
+    <p>My second card tells students how to create a virtual environment. That command is the same in both editions. I’ll confirm it for this class.</p>
+    <p>Now I change the audience. Same command. Different class. My old approval disappears, and the card waits for a fresh check.</p>
+    <p>Ghost Manual only checks the passages I’ve linked. Try the audience change yourself, and watch what happens to my sign-off.</p>
+  </details>
+</main>
+</html>
