@@ -1,0 +1,62 @@
+1
+00:00:00,100 --> 00:00:03,605
+Which of these two Python workshop cards would
+you correct?
+
+2
+00:00:03,967 --> 00:00:05,564
+Replay the first card.
+
+3
+00:00:06,476 --> 00:00:12,852
+In Python 3.11, the guide listed setuptools alongside
+pip as a core dependency.
+
+4
+00:00:13,200 --> 00:00:16,657
+In 3.12, two words matter: no longer.
+
+5
+00:00:17,583 --> 00:00:21,135
+The instructor holds this card before teaching it again.
+
+6
+00:00:21,500 --> 00:00:25,170
+The second card shows how to create a virtual
+environment.
+
+7
+00:00:26,082 --> 00:00:30,920
+The command still matches both editions, so the
+instructor confirms it.
+
+8
+00:00:31,267 --> 00:00:33,033
+Now change the audience.
+
+9
+00:00:33,959 --> 00:00:37,882
+The command hasn't changed, but watch the
+approval disappear.
+
+10
+00:00:38,785 --> 00:00:42,662
+This card stays on hold until someone checks the new
+scope.
+
+11
+00:00:43,033 --> 00:00:45,681
+Ghost Manual checks linked passages.
+
+12
+00:00:46,608 --> 00:00:49,548
+It can miss an exception elsewhere in the manual.
+
+13
+00:00:49,900 --> 00:00:51,124
+Try it yourself.
+
+14
+00:00:52,035 --> 00:00:56,165
+Keep the command, change the audience, and see
+what happens.

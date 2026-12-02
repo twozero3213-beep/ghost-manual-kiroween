@@ -2,6 +2,8 @@
 
 Ghost Manual helps a training editor decide whether a guidance card still fits a revised manual. Open [index.html](index.html) in a browser with the repository files together. The review desk runs as a static page and the two example cards are available offline.
 
+[Try the live review desk](https://twozero3213-beep.github.io/ghost-manual-kiroween/) · [Watch the narrated walkthrough](https://twozero3213-beep.github.io/ghost-manual-kiroween/media/ghost-manual.mp4) · [English captions](media/english.srt)
+
 ## Try a review
 
 Start with the `setuptools` card. Read the archived rationale, compare the revised wording, and follow the edition links to check the source. Then try the environment-creation card, where the command stays the same. Edit its audience after confirming it and watch the human decision return to pending.
