@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ghost Manual | Evidence drawer</title>
+  <style>
+    :root { color-scheme: light; --ink: #1e3530; --muted: #505e57; --line: #aab6aa; --green: #245946; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f3f4ed; color: var(--ink); font: 1rem/1.65 "Instrument Sans", "Segoe UI", sans-serif; overflow-wrap: anywhere; }
+    header, main { width: min(66rem, 94%); margin: auto; }
+    header { padding: 2rem 0 1.4rem; border-bottom: 2px solid var(--ink); }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: clamp(1.8rem, 4vw, 3rem); line-height: 1.25; }
+    h2 { font-size: 1.45rem; }
+    h3 { font-size: 1.05rem; }
+    small, .note { color: var(--muted); }
+    .en { font: .82rem/1.6 Consolas, monospace; letter-spacing: .03em; }
+    main { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 2rem; padding: 1.5rem 0 3rem; }
+    button, input, textarea, select { font: inherit; color: inherit; border: 1px solid var(--line); border-radius: .3rem; background: white; }
+    button { padding: .55rem .9rem; cursor: pointer; }
+    button:disabled { cursor: default; color: #626760; background: #e3e5dd; }
+    :focus-visible { outline: 3px solid #005fba; outline-offset: 3px; }
+    nav button { display: block; width: 100%; text-align: left; margin-top: .65rem; }
+    nav button[aria-pressed="true"] { border-left: 5px solid var(--green); background: #e0ebde; font-weight: 700; }
+    .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; margin: 1rem 0; }
+    article, .editor { background: #fffef8; border: 1px solid var(--line); border-radius: .45rem; padding: 1rem; }
+    article { display: flex; flex-direction: column; align-items: flex-start; gap: .6rem; }
+    article a { margin-top: auto; color: #1d594a; text-underline-offset: .2em; }
+    label { display: block; font-weight: 650; margin: .75rem 0 .3rem; }
+    textarea, input, select { width: 100%; padding: .55rem .7rem; }
+    textarea { resize: vertical; min-height: 4.5rem; }
+    .result { margin: 1rem 0; padding: .8rem 1rem; background: #e3ece1; border-left: 4px solid var(--green); }
+    .result[data-state="hold"] { background: #f5e9cd; border-color: #956716; }
+    .actions { display: flex; flex-wrap: wrap; gap: .55rem; }
+    #confirm:enabled { background: var(--green); color: white; }
+    [hidden] { display: none !important; }
+    .editor { margin: 0; min-width: 0; }
+    .timeline { margin-top: 1rem; }
+    .timeline [aria-pressed="true"] { background: var(--green); color: white; }
+    #oldCard { transition: box-shadow .18s ease; }
+    .past .pair { grid-template-columns: 1fr; margin-right: .6rem; }
+    .past #oldCard { box-shadow: 3px 3px #bac6b9, 6px 6px #e3e6dc, 7px 7px #929e92; }
+    @media (prefers-reduced-motion: reduce) { #oldCard { transition: none; } }
+    header, main, footer { width: min(72rem, 91%); }
+    body { background: #eaeae2; }
+    header { margin-top: 1.5rem; padding: 1.5rem 2rem; background: #18332f; border-radius: .65rem .65rem 0 0; color: #fff8e7; border-bottom: .28rem solid #c7a164; }
+    header .note, header .en { color: #e5dfc9; }
+    header .en { letter-spacing: .13em; text-transform: uppercase; }
+    h1 { font: 500 clamp(2.6rem, 6vw, 4.5rem)/1.15 "Baskervville", Georgia, serif; }
+    h2 { line-height: 1.25; }
+    nav { padding: .5rem; }
+    nav h2 { font: 600 1.35rem/1.4 Georgia, serif; }
+    nav button { border-bottom-width: 3px; padding: .8rem; }
+    .pair article { border-top: .25rem solid #667e71; }
+    #newCard { border-top-color: #a67e40; }
+    .past #oldCard { background: #fff7e4; }
+    #history { border-left: .2rem solid #957a49; padding-left: .85rem; }
+    #oldEvidence, #newEvidence { white-space: pre-wrap; }
+    del { background: #f8dfdf; color: #632a36; text-decoration: line-through; }
+    ins { background: #d7eddf; color: #18492d; text-decoration: underline; }
+    .editor { padding: 1.2rem; }
+    .result[data-state="review"] { background: #e5eaf0; border-color: #48637a; }
+    .code #oldEvidence, .code #newEvidence, .code #wording { font-family: Consolas, monospace; white-space: pre-wrap; }
+    footer { color: var(--muted); padding: 1rem 0 1.5rem; border-top: 1px solid var(--line); font-size: .9rem; }
+    @media (max-width: 46rem) {
+      main, .pair { grid-template-columns: 1fr; }
+      main { gap: 1rem; }
+      header { padding-top: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <p class="en" lang="en">Costume Contest / Manual archive</p>
+    <h1>Ghost Manual</h1>
+    <p class="note">Trace a guidance card back to the manual that justified it.</p>
+  </header>
+  <main>
+    <nav aria-label="Evidence cards">
+      <h2>Card drawer</h2>
+      <button type="button" data-card="packages" aria-pressed="true">setuptools dependencies</button>
+      <button type="button" data-card="command" aria-pressed="false">Environment creation</button>
+    </nav>
+    <section aria-labelledby="title">
+      <h2 id="title"></h2>
+      <p class="note">Examples paraphrase the linked Python documentation. Each comparison is limited to the selected card.</p>
+      <div class="actions timeline" role="group" aria-label="Edition view">
+        <button type="button" id="replay" aria-pressed="false">Replay the archive</button>
+        <button type="button" id="present" aria-pressed="true">Return to revision</button>
+      </div>
+      <p id="period" class="note" role="status">Revision view · Switching cards keeps this view.</p>
+      <p id="diffNote" class="note"></p>
+      <div class="pair">
+        <article id="oldCard">
+          <h3>Archived <span class="en" lang="en">Python 3.11</span></h3>
+          <p id="oldEvidence"></p>
+          <small id="oldReference"></small>
+          <div id="history" hidden>
+            <h3>Why this card read that way</h3>
+            <p id="oldReason"></p>
+          </div>
+          <a id="oldLink">Read the 3.11 source ↗</a>
+        </article>
+        <article id="newCard">
+          <h3><span id="revisionLabel">Revised</span> <span class="en" lang="en">Python 3.12</span></h3>
+          <p id="newEvidence"></p>
+          <small id="newReference"></small>
+          <a id="newLink">Read the 3.12 source ↗</a>
+        </article>
+      </div>
+      <fieldset id="editor" class="editor" aria-labelledby="editTitle">
+        <h3 id="editTitle">Review the revision</h3>
+        <p id="originalScope" class="note"></p>
+        <label for="wording">Revised wording</label>
+        <textarea id="wording" rows="2"></textarea>
+        <label for="scope">Revised scope</label>
+        <input id="scope" type="text">
+        <label for="applicability">Does the revision apply to this card?</label>
+        <select id="applicability">
+          <option value="yes">Applies to this card</option>
+          <option value="no">Excluded or not yet verified</option>
+        </select>
+        <label for="reference">Exception reference</label>
+        <input id="reference" type="text">
+        <div id="result" class="result" role="status" aria-live="polite" aria-atomic="true">
+          <strong id="status"></strong>
+          <p id="reason"></p>
+          <p id="human"></p>
+        </div>
+        <div class="actions">
+          <button type="button" id="confirm" disabled>Confirm current evidence</button>
+          <button type="button" id="defer" hidden>Hold guidance card</button>
+          <button type="button" id="reset">Reset this card</button>
+        </div>
+      </fieldset>
+    </section>
+  </main>
+  <footer>Originally prototyped with Codex. Kiro has not been used for this build.</footer>
+  <script src="vendor/jsdiff/diff.min.js"></script>
+  <script src="compare.js"></script>
+  <script>
+    'use strict';
+    const cards = {
+      packages: {
+        section: 'setuptools dependencies', scope: 'Core venv dependencies',
+        oldText: 'venv lists both pip and setuptools as core dependencies.',
+        oldReason: 'The 3.11 entry for upgrading dependencies names both packages. That list supports including setuptools on a card about core packages.',
+        newText: 'setuptools is no longer a core venv dependency.',
+        reference: 'Core package list in EnvBuilder.upgrade_dependencies',
+        anchor: 'venv.EnvBuilder.upgrade_dependencies'
+      },
+      command: {
+        section: 'Environment creation', scope: 'Create a .venv directory with the selected Python interpreter',
+        oldText: 'python -m venv .venv',
+        oldReason: 'The 3.11 instructions pass a destination directory to the venv module. This card uses .venv as that destination.',
+        format: 'code',
+        newText: 'python -m venv .venv',
+        reference: 'Destination argument in “Creating virtual environments”',
+        anchor: 'creating-virtual-environments'
+      }
+    };
+    const drafts = new Map();
+    const byId = id => document.getElementById(id);
+    const labels = { unchanged: 'No change detected in linked evidence', review: 'Review required', hold: 'On hold' };
+    const decisions = { pending: 'Reviewer decision pending', confirmed: 'Reviewer confirmed the current evidence', deferred: 'Reviewer decision: hold this guidance card' };
+    let active;
+    let past = false;
+
+    function compareCard(card, draft) {
+      const oldRow = { product: 'Python venv', section: card.section, text: card.oldText,
+                       scope: card.scope, reference: card.reference };
+      if (card.format) oldRow.format = card.format;
+      const nextRow = { ...oldRow, text: draft.text, scope: draft.scope, reference: draft.reference,
+                        applicable: draft.applicable };
+      if (typeof window.GhostManual?.compare !== 'function') {
+        return { status: 'hold', reason: 'Comparison unavailable. Keep compare.js beside this page.' };
+      }
+      return window.GhostManual.compare([oldRow], [nextRow]);
+    }
+
+    function showWording() {
+      const card = cards[active];
+      const revised = drafts.get(active).text;
+      const archive = byId('oldEvidence');
+      const revision = byId('newEvidence');
+      const note = byId('diffNote');
+      archive.textContent = card.oldText;
+      revision.textContent = revised;
+      byId('revisionLabel').textContent = revised === card.newText ? 'Revised' : 'Edited draft';
+      note.hidden = past;
+      if (past) return;
+      if (card.oldText === revised) {
+        note.textContent = 'Identical wording in both cards.';
+        return;
+      }
+      // Bound only the visual diff. The decision engine always receives the full text.
+      const withinLimit = Math.max(card.oldText.length, revised.length) <= 2048;
+      const parts = withinLimit && window.Diff?.diffWordsWithSpace?.(card.oldText, revised, { maxEditLength: 256, timeout: 30 });
+      if (!parts) {
+        note.textContent = 'Showing plain text. Word highlighting is unavailable for this comparison.';
+        return;
+      }
+      archive.replaceChildren();
+      revision.replaceChildren();
+      for (const part of parts) {
+        if (!part.added && !part.removed) {
+          archive.append(document.createTextNode(part.value));
+          revision.append(document.createTextNode(part.value));
+          continue;
+        }
+        const mark = document.createElement(part.added ? 'ins' : 'del');
+        mark.textContent = part.value;
+        (part.added ? revision : archive).append(mark);
+      }
+      note.textContent = 'Deleted wording is struck through in the archive. Inserted wording is underlined in the revision.';
+    }
+
+    function updateResult() {
+      const draft = drafts.get(active);
+      const result = compareCard(cards[active], draft);
+      if (result.status === 'hold') draft.decision = 'pending';
+      byId('result').dataset.state = result.status;
+      byId('status').textContent = labels[result.status];
+      byId('reason').textContent = result.reason;
+      byId('human').textContent = decisions[draft.decision];
+      byId('confirm').disabled = result.status === 'hold' || draft.decision === 'confirmed';
+      byId('defer').hidden = result.status !== 'review';
+      byId('defer').disabled = draft.decision === 'deferred';
+    }
+
+    function selectCard(key) {
+      active = key;
+      const card = cards[key];
+      document.body.classList.toggle('code', card.format === 'code');
+      if (!drafts.has(key)) {
+        drafts.set(key, { text: card.newText, scope: card.scope, reference: card.reference,
+                          applicable: true, decision: 'pending' });
+      }
+      for (const button of document.querySelectorAll('[data-card]')) {
+        button.setAttribute('aria-pressed', String(button.dataset.card === key));
+      }
+      byId('title').textContent = card.section;
+      byId('oldReason').textContent = card.oldReason;
+      byId('oldReference').textContent = byId('newReference').textContent = card.reference;
+      byId('oldLink').href = 'https://docs.python.org/3.11/library/venv.html#' + card.anchor;
+      byId('newLink').href = 'https://docs.python.org/3.12/library/venv.html#' + card.anchor;
+      const draft = drafts.get(key);
+      byId('originalScope').textContent = 'Archived scope: ' + card.scope;
+      byId('wording').value = draft.text;
+      byId('scope').value = draft.scope;
+      byId('reference').value = draft.reference;
+      byId('applicability').value = draft.applicable ? 'yes' : 'no';
+      showWording();
+      if (!past) updateResult();
+    }
+
+    function setPeriod(showPast) {
+      past = showPast;
+      document.body.classList.toggle('past', past);
+      byId('replay').setAttribute('aria-pressed', String(past));
+      byId('present').setAttribute('aria-pressed', String(!past));
+      byId('history').hidden = !past;
+      byId('newCard').hidden = past;
+      byId('editor').hidden = past;
+      byId('editor').disabled = past;
+      showWording();
+      const mode = past ? 'Archive replay (read only)' : 'Revision view';
+      byId('period').textContent = mode + ' · Switching cards keeps this view.';
+      if (!past) updateResult();
+    }
+    byId('replay').addEventListener('click', () => setPeriod(true));
+    byId('present').addEventListener('click', () => setPeriod(false));
+
+    for (const button of document.querySelectorAll('[data-card]')) {
+      button.addEventListener('click', () => selectCard(button.dataset.card));
+    }
+    for (const id of ['wording', 'scope', 'reference', 'applicability']) {
+      byId(id).addEventListener('input', () => {
+        if (id === 'scope' || id === 'reference') byId('applicability').value = 'no';
+        drafts.set(active, {
+          text: byId('wording').value, scope: byId('scope').value, reference: byId('reference').value,
+          applicable: byId('applicability').value === 'yes', decision: 'pending'
+        });
+        if (id === 'wording') showWording();
+        updateResult();
+      });
+    }
+    byId('confirm').addEventListener('click', () => {
+      drafts.get(active).decision = 'confirmed';
+      updateResult();
+    });
+    byId('defer').addEventListener('click', () => {
+      drafts.get(active).decision = 'deferred';
+      updateResult();
+    });
+    byId('reset').addEventListener('click', () => {
+      drafts.delete(active);
+      selectCard(active);
+    });
+    selectCard('packages');
+  </script>
+</body>
+</html>
