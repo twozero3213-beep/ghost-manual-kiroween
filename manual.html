@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>Compare manual editions | Ghost Manual</title>
+  <style>
+    :root { color-scheme: light; font: 100%/1.55 "Instrument Sans", "Segoe UI", sans-serif; color: #1e3530; background: #eaeae2; }
+    * { box-sizing: border-box; }
+    body { max-width: 72rem; margin: auto; padding: 1.25rem clamp(1rem, 4vw, 3rem) 3rem; }
+    header { background: #18332f; color: #fff8e4; padding: 1.4rem 1.7rem; border-bottom: 4px solid #c7a164; }
+    header a { color: #e6efcb; }
+    h1 { font: 500 clamp(2rem, 5vw, 3.8rem)/1.1 Georgia, serif; margin: .5rem 0; }
+    h2 { font: 600 1.65rem/1.2 Georgia, serif; }
+    .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    label, summary { font-weight: 650; }
+    textarea, pre { font: .94rem/1.5 Consolas, monospace; tab-size: 4; }
+    textarea { display: block; width: 100%; height: 12rem; margin: .3rem 0 1rem; padding: .7rem; resize: vertical; color: inherit; background: #fffef8; border: 1px solid #708378; }
+    button { padding: .6rem 1rem; font: inherit; font-weight: 650; color: white; background: #245946; border: 0; border-radius: .3rem; cursor: pointer; }
+    :focus-visible { outline: 3px solid #1562a0; outline-offset: 3px; }
+    header a:focus-visible { outline-color: #ffd287; }
+    #summary { font-weight: 650; }
+    details { margin: .6rem 0; background: #fffef8; border: 1px solid #aab6aa; padding: .7rem 1rem; border-radius: .3rem; overflow-wrap: anywhere; }
+    summary { cursor: pointer; }
+    h3 { font-size: 1rem; margin-bottom: .3rem; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: .3rem 0 .8rem; }
+    del { background: #f6dede; color: #592a32; }
+    ins { background: #d8e9d9; color: #18462e; }
+    @media (max-width: 44rem) { .pair { grid-template-columns: 1fr; gap: 0; } }
+  </style>
+  <script defer src="vendor/markdown-it/markdown-it.min.js"></script>
+  <script defer src="vendor/jsdiff/diff.min.js"></script>
+  <script defer src="manual.js"></script>
+</head>
+<body>
+  <header><a href="index.html">Ghost Manual</a><h1>Compare manual editions</h1></header>
+  <main>
+    <p>Paste both Markdown editions to check the whole handout, including exceptions outside a card’s citation. The example below is an illustrative workshop handout. Your edits stay in this tab.</p>
+    <div class="pair">
+      <label for="archived">Archived Markdown<textarea id="archived" spellcheck="false"></textarea></label>
+      <label for="revised">Revised Markdown<textarea id="revised" spellcheck="false"></textarea></label>
+    </div>
+    <button type="button" id="compare">Compare editions</button>
+    <section aria-labelledby="result-title">
+      <h2 id="result-title">Section review</h2>
+      <p>Check each change against your audience and task. An unchanged command can still have a new exception elsewhere. You decide whether the card applies.</p>
+      <p id="summary" role="status"></p>
+      <div id="sections"></div>
+    </section>
+    <details><summary>How matching works and input limits</summary>
+      <p>Sections match by their heading and parent headings. A rename or move to a different parent appears as a removal and an addition. A reversal in the order of matched sections is flagged even when their wording stays the same. Repeated paths need manual matching. Headings inside quotes, lists or code stay with their surrounding section.</p>
+      <p>An added and a deleted section under the same parent can link to each other for manual review. The link requires an identical multiline code example of at least 80 characters, used once in each edition, with only one candidate in either direction. Read both sections to check what the example illustrates.</p>
+      <p>Text before the first heading is compared too. Line endings and empty separator lines at section ends are ignored. Each edition supports up to 100,000 UTF-16 code units, 5,000 lines and 250 headings. Large changes may show full excerpts without individual line marks.</p>
+    </details>
+  </main>
+</body>
+</html>

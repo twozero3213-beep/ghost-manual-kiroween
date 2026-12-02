@@ -1,0 +1,2 @@
+# Preserve the published bundle's checksum across Windows checkouts.
+markdown-it.min.js -text
